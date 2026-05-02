@@ -1,0 +1,76 @@
+import React, { useState } from 'react'
+import { supabase } from './supabase'
+
+function Onboarding({ setMode }) {
+  const [formData, setFormData] = useState({
+    name: '',
+    birthdate: '',
+    position: '',
+    height: '',
+    weight: ''
+  })
+
+  function updateField(field, value) {
+    setFormData(prev => ({ ...prev, [field]: value }))
+  }
+
+  async function finishOnboarding() {
+    const {
+      data: { user }
+    } = await supabase.auth.getUser()
+
+    await supabase
+      .from('profiles')
+      .update({
+        name: formData.name,
+        birthdate: formData.birthdate,
+        position: formData.position,
+        height: formData.height,
+        weight: formData.weight,
+        onboarding_complete: true
+      })
+      .eq('id', user.id)
+
+    setMode('app')
+  }
+
+  return (
+    <div style={{ padding: 30, color: 'white' }}>
+      <h1>Player Onboarding</h1>
+
+      <input
+        placeholder="Name"
+        value={formData.name}
+        onChange={e => updateField('name', e.target.value)}
+      />
+
+      <input
+        placeholder="Birthdate"
+        value={formData.birthdate}
+        onChange={e => updateField('birthdate', e.target.value)}
+      />
+
+      <input
+        placeholder="Position"
+        value={formData.position}
+        onChange={e => updateField('position', e.target.value)}
+      />
+
+      <input
+        placeholder="Height"
+        value={formData.height}
+        onChange={e => updateField('height', e.target.value)}
+      />
+
+      <input
+        placeholder="Weight"
+        value={formData.weight}
+        onChange={e => updateField('weight', e.target.value)}
+      />
+
+      <button onClick={finishOnboarding}>Finish</button>
+    </div>
+  )
+}
+
+export default Onboarding
